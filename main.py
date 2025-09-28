@@ -13,8 +13,8 @@ from clrnet.datasets import build_dataloader
 
 def main():
     args = parse_args()
-    os.environ["CUDA_VISIBLE_DEVICES"] = ','.join(
-        str(gpu) for gpu in args.gpus)
+    # os.environ["CUDA_VISIBLE_DEVICES"] = ','.join(
+    #     str(gpu) for gpu in args.gpus)
 
     cfg = Config.fromfile(args.config)
     cfg.gpus = len(args.gpus)

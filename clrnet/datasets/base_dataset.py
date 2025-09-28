@@ -9,7 +9,7 @@ import logging
 from .registry import DATASETS
 from .process import Process
 from clrnet.utils.visualization import imshow_lanes
-from mmcv.parallel import DataContainer as DC
+# from mmcv.parallel import DataContainer as DC
 
 
 @DATASETS.register_module
@@ -37,7 +37,8 @@ class BaseDataset(Dataset):
     def __getitem__(self, idx):
         data_info = self.data_infos[idx]
         img = cv2.imread(data_info['img_path'])
-        img = img[self.cfg.cut_height:, :, :]
+        img = img[self.cfg.cut_height:, :, :] / 255.
+        img = img.astype(np.float32)
         sample = data_info.copy()
         sample.update({'img': img})
 
@@ -61,7 +62,7 @@ class BaseDataset(Dataset):
         sample = self.processes(sample)
         meta = {'full_img_path': data_info['img_path'],
                 'img_name': data_info['img_name']}
-        meta = DC(meta, cpu_only=True)
+        # meta = DC(meta, cpu_only=True)
         sample.update({'meta': meta})
 
         return sample
