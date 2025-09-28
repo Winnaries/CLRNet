@@ -14,7 +14,7 @@ from .scheduler import build_scheduler
 from clrnet.datasets import build_dataloader
 from clrnet.utils.recorder import build_recorder
 from clrnet.utils.net_utils import save_model, load_network, resume_network
-from mmcv.parallel import MMDataParallel
+# from mmcv.parallel import MMDataParallel
 
 
 class Runner(object):
@@ -25,8 +25,8 @@ class Runner(object):
         self.cfg = cfg
         self.recorder = build_recorder(self.cfg)
         self.net = build_net(self.cfg)
-        self.net = MMDataParallel(self.net,
-                                  device_ids=range(self.cfg.gpus)).cuda()
+        # self.net = MMDataParallel(self.net,
+        #                           device_ids=range(self.cfg.gpus)).cuda()
         self.recorder.logger.info('Network: \n' + str(self.net))
         self.resume()
         self.optimizer = build_optimizer(self.cfg, self.net)
@@ -113,7 +113,8 @@ class Runner(object):
             data = self.to_cuda(data)
             with torch.no_grad():
                 output = self.net(data)
-                output = self.net.module.heads.get_lanes(output)
+                # output = self.net.module.heads.get_lanes(output)
+                output = self.net.heads.get_lanes(output)
                 predictions.extend(output)
             if self.cfg.view:
                 self.test_loader.dataset.view(output, data['meta'])
@@ -134,7 +135,8 @@ class Runner(object):
             data = self.to_cuda(data)
             with torch.no_grad():
                 output = self.net(data)
-                output = self.net.module.heads.get_lanes(output)
+                # output = self.net.module.heads.get_lanes(output)
+                output = self.net.heads.get_lanes(output)
                 predictions.extend(output)
             if self.cfg.view:
                 self.val_loader.dataset.view(output, data['meta'])
